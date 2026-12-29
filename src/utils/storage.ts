@@ -1,4 +1,5 @@
 import type { Task, TaskPriority, TaskStatus } from '../types/task';
+import { isValidDateString } from './date';
 
 export const STORAGE_KEY = 'taskflow_tasks_v1';
 
@@ -28,6 +29,27 @@ function isValidIsoDate(value: unknown): value is string {
   return typeof value === 'string' && value.length > 0 && !Number.isNaN(Date.parse(value));
 }
 
+function isValidDueDate(value: unknown): value is string | null | undefined {
+  return value === undefined || value === null || (typeof value === 'string' && isValidDateString(value));
+}
+
+function getStorageErrorMessage(err: unknown, fallback: string): string {
+  if (err instanceof SyntaxError) {
+    return 'Saved task data was corrupted and could not be read.';
+  }
+
+  if (typeof DOMException !== 'undefined' && err instanceof DOMException) {
+    if (err.name === 'QuotaExceededError' || err.name === 'NS_ERROR_DOM_QUOTA_REACHED') {
+      return 'Browser storage is full. Delete older tasks to free up space.';
+    }
+    if (err.name === 'SecurityError') {
+      return 'Browser storage access is blocked. Changes may not persist after reload.';
+    }
+  }
+
+  return fallback;
+}
+
 /**
  * Type guard that validates an unknown value parsed from localStorage
  * matches the shape of a Task object.
@@ -47,6 +69,7 @@ export function isValidTask(value: unknown): value is Task {
     typeof candidate.description === 'string' &&
     isValidStatus(candidate.status) &&
     isValidPriority(candidate.priority) &&
+    isValidDueDate(candidate.dueDate) &&
     isValidIsoDate(candidate.createdAt)
   );
 }
@@ -82,6 +105,7 @@ export function loadTasksFromStorage(): LoadTasksResult {
           description: item.description.trim(),
           status: item.status,
           priority: item.priority,
+          dueDate: item.dueDate ?? null,
           createdAt: item.createdAt,
         });
       } else {
@@ -97,12 +121,14 @@ export function loadTasksFromStorage(): LoadTasksResult {
       hadInvalidEntries,
     };
   } catch (err) {
-    const message =
-      err instanceof SyntaxError
-        ? 'Saved task data was corrupted and could not be read.'
-        : 'Unable to access browser storage. Changes may not persist after reload.';
-
-    return { tasks: [], error: message, hadInvalidEntries: false };
+    return {
+      tasks: [],
+      error: getStorageErrorMessage(
+        err,
+        'Unable to access browser storage. Changes may not persist after reload.',
+      ),
+      hadInvalidEntries: false,
+    };
   }
 }
 
@@ -113,10 +139,13 @@ export function saveTasksToStorage(tasks: Task[]): SaveTasksResult {
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
     return { success: true, error: null };
-  } catch {
+  } catch (err) {
     return {
       success: false,
-      error: 'Could not save tasks to browser storage. Your storage may be full or restricted.',
+      error: getStorageErrorMessage(
+        err,
+        'Could not save tasks to browser storage. Your storage may be full or restricted.',
+      ),
     };
   }
 }

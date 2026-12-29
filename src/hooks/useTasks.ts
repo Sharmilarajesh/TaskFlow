@@ -113,7 +113,7 @@ export function useTasks(): UseTasksResult {
         return false;
       }
 
-      setTasks((prev) => prev.filter((task) => task.id !== id));
+      setTasks((prev) => prev.filter((task) => task.id === id));
       return true;
     },
     [tasks],

@@ -1,5 +1,5 @@
 import type { Task, TaskPriority } from '../types/task';
-import { formatTaskDate, getDueDateLabel, getDueDateStatus } from '../utils/date';
+import { formatTaskDate } from '../utils/date';
 
 interface TaskCardProps {
   task: Task;
@@ -23,22 +23,12 @@ export function TaskCard({
   onDeleteRequest,
 }: TaskCardProps) {
   const isCompleted = task.status === 'completed';
-  const dueDateStatus = getDueDateStatus(task.dueDate, task.status);
-  const isOverdue = dueDateStatus === 'overdue';
-
-  const dueBadgeClass =
-    dueDateStatus === 'overdue'
-      ? 'badge--due-overdue'
-      : dueDateStatus === 'today'
-        ? 'badge--due-today'
-        : 'badge--due-upcoming';
 
   return (
     <article
       className={[
         'task-card',
         isCompleted ? 'task-card--completed' : '',
-        isOverdue ? 'task-card--overdue' : '',
         isEditing ? 'task-card--editing' : '',
       ]
         .filter(Boolean)
@@ -84,19 +74,12 @@ export function TaskCard({
         )}
 
         <div className="task-card__footer">
-          <div className="task-card__meta">
-            {task.dueDate && (
-              <span className={`badge ${dueBadgeClass}`}>
-                {getDueDateLabel(task.dueDate, dueDateStatus)}
-              </span>
-            )}
-            <span className="task-card__date">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 16H5V10h14v10zm0-12H5V6h14v2z" />
-              </svg>
-              Created {formatTaskDate(task.createdAt)}
-            </span>
-          </div>
+          <span className="task-card__date">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 16H5V10h14v10zm0-12H5V6h14v2z" />
+            </svg>
+            Created {formatTaskDate(task.createdAt)}
+          </span>
 
           <div className="task-card__actions">
             <button

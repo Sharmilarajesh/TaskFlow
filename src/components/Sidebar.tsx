@@ -13,7 +13,6 @@ interface NavItem {
   id: NavSection;
   label: string;
   count?: number;
-  isAlert?: boolean;
   icon: ReactNode;
 }
 
@@ -51,17 +50,6 @@ export function Sidebar({
       icon: (
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M12 2a10 10 0 1 0 10 10A10.011 10.011 0 0 0 12 2zm0 18a8 8 0 1 1 8-8 8.009 8.009 0 0 1-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67V7z" />
-        </svg>
-      ),
-    },
-    {
-      id: 'overdue',
-      label: 'Overdue',
-      count: stats.overdue,
-      isAlert: stats.overdue > 0,
-      icon: (
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z" />
         </svg>
       ),
     },
@@ -129,13 +117,7 @@ export function Sidebar({
                     <span className="nav-item__icon">{item.icon}</span>
                     <span className="nav-item__label">{item.label}</span>
                     {typeof item.count === 'number' && (
-                      <span
-                        className={`nav-item__count ${
-                          item.isAlert ? 'nav-item__count--alert' : ''
-                        }`}
-                      >
-                        {item.count}
-                      </span>
+                      <span className="nav-item__count">{item.count}</span>
                     )}
                   </button>
                 </li>

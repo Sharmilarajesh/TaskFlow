@@ -12,7 +12,6 @@ interface FilterOption {
   value: TaskFilter;
   label: string;
   count: number;
-  isAlert?: boolean;
 }
 
 export function TaskFilters({
@@ -25,7 +24,6 @@ export function TaskFilters({
   const filterOptions: FilterOption[] = [
     { value: 'all', label: 'All', count: stats.total },
     { value: 'pending', label: 'Pending', count: stats.pending },
-    { value: 'overdue', label: 'Overdue', count: stats.overdue, isAlert: stats.overdue > 0 },
     { value: 'completed', label: 'Completed', count: stats.completed },
   ];
 
@@ -69,13 +67,7 @@ export function TaskFilters({
               aria-pressed={isActive}
             >
               <span>{option.label}</span>
-              <span
-                className={`filter-tab__count ${
-                  option.isAlert ? 'filter-tab__count--alert' : ''
-                }`}
-              >
-                {option.count}
-              </span>
+              <span className="filter-tab__count">{option.count}</span>
             </button>
           );
         })}

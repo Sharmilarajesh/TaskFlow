@@ -7,20 +7,13 @@ import { TaskForm } from './components/TaskForm';
 import { TaskList } from './components/TaskList';
 import { useTasks } from './hooks/useTasks';
 import type { NavSection, Task, TaskFilter, TaskInput } from './types/task';
-import { getDueDateStatus } from './utils/date';
-
-interface ToastState {
-  message: string;
-  tone: 'info' | 'error';
-}
 
 export function App() {
   const {
     tasks,
     stats,
-    storageError,
-    dismissStorageError,
-    resetStorage,
+    storageWarning,
+    dismissStorageWarning,
     addTask,
     updateTask,
     deleteTask,
@@ -34,21 +27,21 @@ export function App() {
   const [editingTaskId, setEditingTaskId] = useState<string | null>(null);
   const [taskToDelete, setTaskToDelete] = useState<Task | null>(null);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-  const [toast, setToast] = useState<ToastState | null>(null);
+  const [statusMessage, setStatusMessage] = useState<string | null>(null);
 
   const titleInputRef = useRef<HTMLInputElement>(null);
   const tasksSectionRef = useRef<HTMLElement>(null);
   const messageTimerRef = useRef<number | null>(null);
 
-  const showToast = useCallback((message: string, tone: 'info' | 'error' = 'info') => {
-    setToast({ message, tone });
+  const showStatusMessage = useCallback((message: string) => {
+    setStatusMessage(message);
     if (messageTimerRef.current !== null) {
       window.clearTimeout(messageTimerRef.current);
     }
     messageTimerRef.current = window.setTimeout(() => {
-      setToast(null);
+      setStatusMessage(null);
       messageTimerRef.current = null;
-    }, 3200);
+    }, 3000);
   }, []);
 
   useEffect(() => {
@@ -68,11 +61,7 @@ export function App() {
     const normalizedQuery = searchQuery.trim().toLowerCase();
 
     return tasks.filter((task) => {
-      const matchesFilter =
-        activeFilter === 'all' ||
-        (activeFilter === 'overdue'
-          ? getDueDateStatus(task.dueDate, task.status) === 'overdue'
-          : task.status === activeFilter);
+      const matchesFilter = activeFilter === 'all' || task.status === activeFilter;
       const matchesSearch =
         normalizedQuery.length === 0 ||
         task.title.toLowerCase().includes(normalizedQuery);
@@ -97,28 +86,21 @@ export function App() {
 
   const handleFilterChange = useCallback((filter: TaskFilter) => {
     setActiveFilter(filter);
-    setActiveSection(filter);
+    setActiveSection(filter === 'all' ? 'all' : filter);
   }, []);
 
   const handleFormSubmit = useCallback(
-    (input: TaskInput): boolean => {
+    (input: TaskInput) => {
       if (editingTask) {
-        const result = updateTask(editingTask.id, input);
-        if (!result.success) {
-          setEditingTaskId(null);
-          showToast(result.error ?? 'Could not update task.', 'error');
-          return false;
-        }
+        updateTask(editingTask.id, input);
         setEditingTaskId(null);
-        showToast(`Updated "${input.title}".`);
-        return true;
+        showStatusMessage(`Updated "${input.title}".`);
+      } else {
+        addTask(input);
+        showStatusMessage(`Added "${input.title}".`);
       }
-
-      addTask(input);
-      showToast(`Added "${input.title}".`);
-      return true;
     },
-    [editingTask, updateTask, addTask, showToast],
+    [editingTask, updateTask, addTask, showStatusMessage],
   );
 
   const handleEditTask = useCallback((task: Task) => {
@@ -133,17 +115,13 @@ export function App() {
   const handleToggleComplete = useCallback(
     (id: string) => {
       const target = tasks.find((task) => task.id === id);
-      const result = toggleTaskStatus(id);
-      if (!result.success) {
-        showToast(result.error ?? 'Could not update task status.', 'error');
-        return;
-      }
+      toggleTaskStatus(id);
       if (target) {
         const nextState = target.status === 'completed' ? 'pending' : 'completed';
-        showToast(`Marked "${target.title}" as ${nextState}.`);
+        showStatusMessage(`Marked "${target.title}" as ${nextState}.`);
       }
     },
-    [tasks, toggleTaskStatus, showToast],
+    [tasks, toggleTaskStatus, showStatusMessage],
   );
 
   const handleConfirmDelete = useCallback(() => {
@@ -152,20 +130,15 @@ export function App() {
     }
 
     const deletedTitle = taskToDelete.title;
-    const result = deleteTask(taskToDelete.id);
+    deleteTask(taskToDelete.id);
 
     if (editingTaskId === taskToDelete.id) {
       setEditingTaskId(null);
     }
 
     setTaskToDelete(null);
-
-    if (!result.success) {
-      showToast(result.error ?? 'Could not delete task.', 'error');
-      return;
-    }
-    showToast(`Deleted "${deletedTitle}".`);
-  }, [taskToDelete, deleteTask, editingTaskId, showToast]);
+    showStatusMessage(`Deleted "${deletedTitle}".`);
+  }, [taskToDelete, deleteTask, editingTaskId, showStatusMessage]);
 
   const handleClearFilters = useCallback(() => {
     setSearchQuery('');
@@ -175,18 +148,8 @@ export function App() {
 
   const handleLoadSampleTasks = useCallback(() => {
     loadSampleTasks();
-    showToast('Sample tasks added to your workspace.');
-  }, [loadSampleTasks, showToast]);
-
-  const handleResetStorage = useCallback(() => {
-    const result = resetStorage();
-    if (!result.success) {
-      showToast(result.error ?? 'Could not reset saved tasks.', 'error');
-      return;
-    }
-    setEditingTaskId(null);
-    showToast('Saved task data was reset.');
-  }, [resetStorage, showToast]);
+    showStatusMessage('Sample tasks added to your workspace.');
+  }, [loadSampleTasks, showStatusMessage]);
 
   const handleFocusNewTask = useCallback(() => {
     setEditingTaskId(null);
@@ -199,12 +162,7 @@ export function App() {
       ? 'Pending Tasks'
       : activeFilter === 'completed'
         ? 'Completed Tasks'
-        : activeFilter === 'overdue'
-          ? 'Overdue Tasks'
-          : 'All Tasks';
-
-  const canResetCorruptedData =
-    storageError?.code === 'CORRUPTED_DATA' || storageError?.code === 'INVALID_FORMAT';
+        : 'All Tasks';
 
   return (
     <div className="app-shell">
@@ -234,7 +192,7 @@ export function App() {
               <div>
                 <h1 className="page-header__title">Welcome back to TaskFlow</h1>
                 <p className="page-header__subtitle">
-                  Organize your day, set due dates, and stay ahead of overdue tasks.
+                  Organize your day, prioritize what matters, and keep track of your progress.
                 </p>
               </div>
             </div>
@@ -251,38 +209,23 @@ export function App() {
             </button>
           </header>
 
-          {storageError && (
+          {storageWarning && (
             <div className="alert alert--warning" role="alert">
-              <span>{storageError.message}</span>
-              <div className="alert__actions">
-                {canResetCorruptedData && (
-                  <button
-                    type="button"
-                    className="alert__close"
-                    onClick={handleResetStorage}
-                  >
-                    Reset data
-                  </button>
-                )}
-                <button
-                  type="button"
-                  className="alert__close"
-                  onClick={dismissStorageError}
-                  aria-label="Dismiss storage warning"
-                >
-                  Dismiss
-                </button>
-              </div>
+              <span>{storageWarning}</span>
+              <button
+                type="button"
+                className="alert__close"
+                onClick={dismissStorageWarning}
+                aria-label="Dismiss storage warning"
+              >
+                Dismiss
+              </button>
             </div>
           )}
 
-          {toast && (
-            <div
-              className={`toast ${toast.tone === 'error' ? 'toast--error' : ''}`}
-              role={toast.tone === 'error' ? 'alert' : 'status'}
-              aria-live="polite"
-            >
-              {toast.message}
+          {statusMessage && (
+            <div className="toast" role="status" aria-live="polite">
+              {statusMessage}
             </div>
           )}
 
@@ -291,7 +234,6 @@ export function App() {
           <div className="workspace-grid">
             <div className="workspace-grid__form">
               <TaskForm
-                existingTasks={tasks}
                 editingTask={editingTask}
                 titleInputRef={titleInputRef}
                 onSubmit={handleFormSubmit}

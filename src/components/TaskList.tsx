@@ -52,15 +52,11 @@ export function TaskList({
         ? 'pending'
         : activeFilter === 'completed'
           ? 'completed'
-          : activeFilter === 'overdue'
-            ? 'overdue'
-            : '';
+          : '';
 
     const message = trimmedSearch
       ? `No ${filterLabel ? `${filterLabel} ` : ''}tasks match "${trimmedSearch}".`
-      : activeFilter === 'overdue'
-        ? 'Great job! You have no overdue tasks right now.'
-        : `You have no ${filterLabel} tasks right now.`;
+      : `You have no ${filterLabel} tasks right now.`;
 
     return (
       <div className="empty-state" role="status">
@@ -69,9 +65,7 @@ export function TaskList({
             <path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z" />
           </svg>
         </div>
-        <h3 className="empty-state__title">
-          {activeFilter === 'overdue' && !trimmedSearch ? 'All on schedule' : 'No matching tasks'}
-        </h3>
+        <h3 className="empty-state__title">No matching tasks</h3>
         <p className="empty-state__text">{message}</p>
         <button type="button" className="btn btn--secondary" onClick={onClearFilters}>
           Clear filters

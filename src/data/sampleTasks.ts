@@ -1,10 +1,9 @@
 import type { Task } from '../types/task';
-import { getOffsetDateString } from '../utils/date';
 import { generateTaskId } from '../utils/storage';
 
 /**
- * Creates starter tasks with realistic due dates (overdue, due today, and completed)
- * for exploring TaskFlow and demonstrating CodeRabbit code reviews.
+ * Creates a small set of starter tasks for users who want to explore TaskFlow
+ * right away or demonstrate filtering, editing, and CodeRabbit reviews.
  */
 export function createSampleTasks(): Task[] {
   const now = Date.now();
@@ -19,8 +18,7 @@ export function createSampleTasks(): Task[] {
         'Check edge cases in input validation and verify error messages are clear for end users.',
       status: 'pending',
       priority: 'high',
-      dueDate: getOffsetDateString(-2),
-      createdAt: new Date(now - oneDay * 4).toISOString(),
+      createdAt: new Date(now - oneHour * 2).toISOString(),
     },
     {
       id: generateTaskId(),
@@ -29,18 +27,7 @@ export function createSampleTasks(): Task[] {
         'Cover valid reads, missing keys, malformed JSON strings, and invalid task records.',
       status: 'pending',
       priority: 'medium',
-      dueDate: getOffsetDateString(0),
       createdAt: new Date(now - oneDay).toISOString(),
-    },
-    {
-      id: generateTaskId(),
-      title: 'Finalize Q1 roadmap milestones',
-      description:
-        'Confirm deliverables and target dates with the engineering team before kickoff.',
-      status: 'pending',
-      priority: 'medium',
-      dueDate: getOffsetDateString(4),
-      createdAt: new Date(now - oneHour * 3).toISOString(),
     },
     {
       id: generateTaskId(),
@@ -49,8 +36,7 @@ export function createSampleTasks(): Task[] {
         'Highlight the TaskFlow dashboard layout, responsive breakpoints, and code structure.',
       status: 'completed',
       priority: 'low',
-      dueDate: getOffsetDateString(-1),
-      createdAt: new Date(now - oneDay * 3).toISOString(),
+      createdAt: new Date(now - oneDay * 2).toISOString(),
     },
   ];
 }

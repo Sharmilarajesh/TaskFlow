@@ -5,6 +5,8 @@ interface DashboardStatsProps {
 }
 
 export function DashboardStats({ stats }: DashboardStatsProps) {
+  const hasOverdue = stats.overdue > 0;
+
   return (
     <section className="stats-grid" aria-label="Task statistics">
       <article className="stat-card">
@@ -57,6 +59,21 @@ export function DashboardStats({ stats }: DashboardStatsProps) {
           {stats.pending === 0 && stats.total > 0
             ? 'All caught up!'
             : 'Waiting to be completed'}
+        </p>
+      </article>
+
+      <article className={`stat-card ${hasOverdue ? 'stat-card--overdue' : ''}`}>
+        <div className="stat-card__header">
+          <p className="stat-card__label">Overdue Tasks</p>
+          <span className="stat-card__icon stat-card__icon--overdue" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z" />
+            </svg>
+          </span>
+        </div>
+        <p className="stat-card__value">{stats.overdue}</p>
+        <p className="stat-card__hint">
+          {hasOverdue ? 'Past due date — needs attention' : 'No overdue tasks'}
         </p>
       </article>
     </section>

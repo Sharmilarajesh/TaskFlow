@@ -247,6 +247,11 @@ svg {
   color: var(--primary);
 }
 
+.nav-item__count--alert {
+  background-color: var(--danger-soft);
+  color: var(--danger);
+}
+
 .sidebar__footer {
   padding: 14px 12px 0;
   border-top: 1px solid var(--border-color);
@@ -345,6 +350,13 @@ svg {
   color: var(--warning);
 }
 
+.alert__actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
 .alert__close {
   border: none;
   background: transparent;
@@ -368,10 +380,14 @@ svg {
   box-shadow: var(--shadow-lg);
 }
 
+.toast--error {
+  background-color: var(--danger);
+}
+
 /* Summary Stats */
 .stats-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 16px;
   margin-bottom: 24px;
 }
@@ -382,6 +398,11 @@ svg {
   border-radius: var(--radius-lg);
   padding: 20px;
   box-shadow: var(--shadow-sm);
+}
+
+.stat-card--overdue {
+  border-color: var(--danger-border);
+  background-color: #fffafa;
 }
 
 .stat-card__header {
@@ -423,6 +444,11 @@ svg {
 .stat-card__icon--pending {
   background-color: var(--warning-soft);
   color: var(--warning);
+}
+
+.stat-card__icon--overdue {
+  background-color: var(--danger-soft);
+  color: var(--danger);
 }
 
 .stat-card__value {
@@ -598,6 +624,30 @@ svg {
   font-size: 0.8rem;
   font-weight: 500;
   color: var(--danger);
+}
+
+.form-hint {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+.form-clear-link {
+  border: none;
+  background: transparent;
+  padding: 0;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--primary);
+}
+
+.form-clear-link:hover {
+  text-decoration: underline;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
 }
 
 .form-actions {
@@ -800,6 +850,11 @@ svg {
   color: var(--primary);
 }
 
+.filter-tab__count--alert {
+  color: var(--danger);
+  font-weight: 700;
+}
+
 /* Task List & Cards */
 .task-list {
   display: flex;
@@ -826,6 +881,12 @@ svg {
 .task-card--editing {
   border-color: #818cf8;
   background-color: #fafbff;
+}
+
+.task-card--overdue {
+  border-color: var(--danger-border);
+  border-left: 3px solid var(--danger);
+  background-color: #fffdfd;
 }
 
 .task-card--completed {
@@ -944,6 +1005,24 @@ svg {
   border-color: var(--success-border);
 }
 
+.badge--due-overdue {
+  background-color: var(--danger-soft);
+  color: var(--danger);
+  border-color: var(--danger-border);
+}
+
+.badge--due-today {
+  background-color: var(--warning-soft);
+  color: var(--warning);
+  border-color: var(--warning-border);
+}
+
+.badge--due-upcoming {
+  background-color: var(--info-soft);
+  color: var(--info);
+  border-color: var(--info-border);
+}
+
 .task-card__description {
   margin-top: 6px;
   font-size: 0.88rem;
@@ -960,6 +1039,13 @@ svg {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+  flex-wrap: wrap;
+}
+
+.task-card__meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   flex-wrap: wrap;
 }
 
@@ -1105,8 +1191,77 @@ svg {
   gap: 10px;
 }
 
+/* Error Boundary */
+.error-boundary {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background-color: var(--bg-app);
+}
+
+.error-boundary__card {
+  width: 100%;
+  max-width: 460px;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--danger-border);
+  border-radius: var(--radius-lg);
+  padding: 28px;
+  box-shadow: var(--shadow-md);
+  text-align: center;
+}
+
+.error-boundary__icon {
+  width: 48px;
+  height: 48px;
+  margin: 0 auto 14px;
+  border-radius: 12px;
+  background-color: var(--danger-soft);
+  color: var(--danger);
+  display: grid;
+  place-items: center;
+}
+
+.error-boundary__icon svg {
+  width: 24px;
+  height: 24px;
+}
+
+.error-boundary__title {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.error-boundary__message {
+  margin-top: 8px;
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+}
+
+.error-boundary__details {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background-color: var(--danger-soft);
+  color: var(--danger);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.8rem;
+  word-break: break-word;
+}
+
+.error-boundary__actions {
+  margin-top: 20px;
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+
 /* Responsive Breakpoints */
 @media (max-width: 1080px) {
+  .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .workspace-grid {
     grid-template-columns: 1fr;
   }
@@ -1177,11 +1332,12 @@ svg {
 
   .filter-tabs {
     width: 100%;
+    flex-wrap: wrap;
     justify-content: space-between;
   }
 
   .filter-tab {
-    flex: 1;
+    flex: 1 1 auto;
     justify-content: center;
   }
 

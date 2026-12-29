@@ -53,10 +53,12 @@ export function DashboardStats({ stats }: DashboardStatsProps) {
           </span>
         </div>
         <p className="stat-card__value">{stats.pending}</p>
-        <p className="stat-card__hint">
-          {stats.pending === 0 && stats.total > 0
-            ? 'All caught up!'
-            : 'Waiting to be completed'}
+        <p className={`stat-card__hint ${stats.overdue > 0 ? 'stat-card__hint--alert' : ''}`}>
+          {stats.overdue > 0
+            ? `${stats.overdue} overdue — needs attention`
+            : stats.pending === 0 && stats.total > 0
+              ? 'All caught up!'
+              : 'Waiting to be completed'}
         </p>
       </article>
     </section>

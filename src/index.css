@@ -440,6 +440,11 @@ svg {
   color: var(--text-muted);
 }
 
+.stat-card__hint--alert {
+  color: var(--danger);
+  font-weight: 600;
+}
+
 .stat-progress {
   margin-top: 10px;
   display: flex;
@@ -598,6 +603,19 @@ svg {
   font-size: 0.8rem;
   font-weight: 500;
   color: var(--danger);
+}
+
+.form-clear-link {
+  border: none;
+  background: transparent;
+  padding: 0;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--primary);
+}
+
+.form-clear-link:hover {
+  text-decoration: underline;
 }
 
 .form-actions {
@@ -828,6 +846,11 @@ svg {
   background-color: #fafbff;
 }
 
+.task-card--overdue {
+  border-color: var(--danger-border);
+  border-left: 3px solid var(--danger);
+}
+
 .task-card--completed {
   background-color: var(--bg-completed);
   border-color: #d1fae5;
@@ -944,6 +967,24 @@ svg {
   border-color: var(--success-border);
 }
 
+.badge--due-overdue {
+  background-color: var(--danger-soft);
+  color: var(--danger);
+  border-color: var(--danger-border);
+}
+
+.badge--due-today {
+  background-color: var(--warning-soft);
+  color: var(--warning);
+  border-color: var(--warning-border);
+}
+
+.badge--due-upcoming {
+  background-color: var(--info-soft);
+  color: var(--info);
+  border-color: var(--info-border);
+}
+
 .task-card__description {
   margin-top: 6px;
   font-size: 0.88rem;
@@ -960,6 +1001,13 @@ svg {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+  flex-wrap: wrap;
+}
+
+.task-card__meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   flex-wrap: wrap;
 }
 

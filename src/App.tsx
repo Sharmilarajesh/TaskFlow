@@ -92,9 +92,13 @@ export function App() {
   const handleFormSubmit = useCallback(
     (input: TaskInput) => {
       if (editingTask) {
-        updateTask(editingTask.id, input);
+        const updated = updateTask(editingTask.id, input);
         setEditingTaskId(null);
-        showStatusMessage(`Updated "${input.title}".`);
+        showStatusMessage(
+          updated
+            ? `Updated "${input.title}".`
+            : 'Could not update task because it no longer exists.',
+        );
       } else {
         addTask(input);
         showStatusMessage(`Added "${input.title}".`);
@@ -115,7 +119,11 @@ export function App() {
   const handleToggleComplete = useCallback(
     (id: string) => {
       const target = tasks.find((task) => task.id === id);
-      toggleTaskStatus(id);
+      const updated = toggleTaskStatus(id);
+      if (!updated) {
+        showStatusMessage('Could not update task because it no longer exists.');
+        return;
+      }
       if (target) {
         const nextState = target.status === 'completed' ? 'pending' : 'completed';
         showStatusMessage(`Marked "${target.title}" as ${nextState}.`);
@@ -130,14 +138,18 @@ export function App() {
     }
 
     const deletedTitle = taskToDelete.title;
-    deleteTask(taskToDelete.id);
+    const deleted = deleteTask(taskToDelete.id);
 
     if (editingTaskId === taskToDelete.id) {
       setEditingTaskId(null);
     }
 
     setTaskToDelete(null);
-    showStatusMessage(`Deleted "${deletedTitle}".`);
+    showStatusMessage(
+      deleted
+        ? `Deleted "${deletedTitle}".`
+        : 'Task was already deleted.',
+    );
   }, [taskToDelete, deleteTask, editingTaskId, showStatusMessage]);
 
   const handleClearFilters = useCallback(() => {
@@ -234,6 +246,7 @@ export function App() {
           <div className="workspace-grid">
             <div className="workspace-grid__form">
               <TaskForm
+                existingTasks={tasks}
                 editingTask={editingTask}
                 titleInputRef={titleInputRef}
                 onSubmit={handleFormSubmit}

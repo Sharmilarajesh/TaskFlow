@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createSampleTasks } from '../data/sampleTasks';
 import type { Task, TaskInput, TaskStats } from '../types/task';
+import { isTaskOverdue } from '../utils/date';
 import {
   generateTaskId,
   loadTasksFromStorage,
@@ -13,9 +14,9 @@ interface UseTasksResult {
   storageWarning: string | null;
   dismissStorageWarning: () => void;
   addTask: (input: TaskInput) => Task;
-  updateTask: (id: string, input: TaskInput) => void;
-  deleteTask: (id: string) => void;
-  toggleTaskStatus: (id: string) => void;
+  updateTask: (id: string, input: TaskInput) => boolean;
+  deleteTask: (id: string) => boolean;
+  toggleTaskStatus: (id: string) => boolean;
   loadSampleTasks: () => void;
 }
 
@@ -53,10 +54,14 @@ export function useTasks(): UseTasksResult {
       (count, task) => (task.status === 'completed' ? count + 1 : count),
       0,
     );
+    const overdue = tasks.reduce(
+      (count, task) => (isTaskOverdue(task) ? count + 1 : count),
+      0,
+    );
     const pending = total - completed;
     const completionRate = total === 0 ? 0 : Math.round((completed / total) * 100);
 
-    return { total, completed, pending, completionRate };
+    return { total, completed, pending, overdue, completionRate };
   }, [tasks]);
 
   const addTask = useCallback((input: TaskInput): Task => {
@@ -65,6 +70,7 @@ export function useTasks(): UseTasksResult {
       title: input.title.trim(),
       description: input.description.trim(),
       priority: input.priority,
+      dueDate: input.dueDate,
       status: 'pending',
       createdAt: new Date().toISOString(),
     };
@@ -73,37 +79,62 @@ export function useTasks(): UseTasksResult {
     return newTask;
   }, []);
 
-  const updateTask = useCallback((id: string, input: TaskInput): void => {
-    setTasks((prev) =>
-      prev.map((task) =>
-        task.id === id
-          ? {
-              ...task,
-              title: input.title.trim(),
-              description: input.description.trim(),
-              priority: input.priority,
-            }
-          : task,
-      ),
-    );
-  }, []);
+  const updateTask = useCallback(
+    (id: string, input: TaskInput): boolean => {
+      if (!tasks.some((task) => task.id === id)) {
+        return false;
+      }
 
-  const deleteTask = useCallback((id: string): void => {
-    setTasks((prev) => prev.filter((task) => task.id !== id));
-  }, []);
+      setTasks((prev) =>
+        prev.map((task) =>
+          task.id === id
+            ? {
+                ...task,
+                title: input.title.trim(),
+                description: input.description.trim(),
+                priority: input.priority,
+                dueDate: input.dueDate,
+              }
+            : task,
+        ),
+      );
+      return true;
+    },
+    [tasks],
+  );
 
-  const toggleTaskStatus = useCallback((id: string): void => {
-    setTasks((prev) =>
-      prev.map((task) =>
-        task.id === id
-          ? {
-              ...task,
-              status: task.status === 'completed' ? 'pending' : 'completed',
-            }
-          : task,
-      ),
-    );
-  }, []);
+  const deleteTask = useCallback(
+    (id: string): boolean => {
+      if (!tasks.some((task) => task.id === id)) {
+        return false;
+      }
+
+      setTasks((prev) => prev.filter((task) => task.id !== id));
+      return true;
+    },
+    [tasks],
+  );
+
+  const toggleTaskStatus = useCallback(
+    (id: string): boolean => {
+      if (!tasks.some((task) => task.id === id)) {
+        return false;
+      }
+
+      setTasks((prev) =>
+        prev.map((task) =>
+          task.id === id
+            ? {
+                ...task,
+                status: task.status === 'completed' ? 'pending' : 'completed',
+              }
+            : task,
+        ),
+      );
+      return true;
+    },
+    [tasks],
+  );
 
   const loadSampleTasks = useCallback((): void => {
     setTasks((prev) => (prev.length === 0 ? createSampleTasks() : prev));

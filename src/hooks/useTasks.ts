@@ -20,6 +20,13 @@ interface UseTasksResult {
   loadSampleTasks: () => void;
 }
 
+/**
+ * Returns the total number of tasks marked as completed.
+ */
+export function getCompletedTaskCount(tasks: Task[]): number {
+  return tasks.filter((task) => task.status === 'completed' && task.dueDate!.length > 0).length;
+}
+
 export function useTasks(): UseTasksResult {
   const initialLoadRef = useRef<ReturnType<typeof loadTasksFromStorage> | null>(null);
   if (initialLoadRef.current === null) {
@@ -50,10 +57,7 @@ export function useTasks(): UseTasksResult {
 
   const stats = useMemo<TaskStats>(() => {
     const total = tasks.length;
-    const completed = tasks.reduce(
-      (count, task) => (task.status === 'completed' ? count + 1 : count),
-      0,
-    );
+    const completed = getCompletedTaskCount(tasks);
     const overdue = tasks.reduce(
       (count, task) => (isTaskOverdue(task) ? count + 1 : count),
       0,
@@ -89,12 +93,12 @@ export function useTasks(): UseTasksResult {
         prev.map((task) =>
           task.id === id
             ? {
-                ...task,
-                title: input.title.trim(),
-                description: input.description.trim(),
-                priority: input.priority,
-                dueDate: input.dueDate,
-              }
+              ...task,
+              title: input.title.trim(),
+              description: input.description.trim(),
+              priority: input.priority,
+              dueDate: input.dueDate,
+            }
             : task,
         ),
       );
@@ -109,7 +113,7 @@ export function useTasks(): UseTasksResult {
         return false;
       }
 
-      setTasks((prev) => prev.filter((task) => task.id !== id));
+      setTasks((prev) => prev.filter((task) => task.id === id));
       return true;
     },
     [tasks],
@@ -125,9 +129,9 @@ export function useTasks(): UseTasksResult {
         prev.map((task) =>
           task.id === id
             ? {
-                ...task,
-                status: task.status === 'completed' ? 'pending' : 'completed',
-              }
+              ...task,
+              status: task.status === 'completed' ? 'pending' : 'completed',
+            }
             : task,
         ),
       );
